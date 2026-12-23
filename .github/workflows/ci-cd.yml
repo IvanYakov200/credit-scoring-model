@@ -1,0 +1,52 @@
+name: Credit scoring CI
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      GX_ANALYTICS_ENABLED: "false"
+      MLFLOW_ENABLE_TELEMETRY: "false"
+      MLFLOW_DISABLE_AGENT_HINT: "1"
+      DVC_NO_ANALYTICS: "1"
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "1"
+      DVC_SITE_CACHE_DIR: ${{ github.workspace }}/.dvc-site
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt
+      - name: Black and Flake8
+        run: |
+          black --check src tests
+          flake8 src tests
+      - name: Unit tests
+        run: python -m pytest -q -m "not integration"
+      - name: Fetch UCI and verify DVC input version
+        run: |
+          for i in 1 2 3; do
+            python -m src.data.download_data && break
+            sleep 5
+          done
+          python -m src.data.verify_version
+      - name: Great Expectations validation
+        run: |
+          python -m src.data.validation
+          python -m pytest -q -m integration
+      - name: Reproduce preparation and training
+        run: dvc repro
+      - name: Docker build, health check and prediction
+        run: bash scripts/run_docker.sh
+      - name: Compare live predictions and compute PSI
+        run: python -m src.monitoring.drift --size 100

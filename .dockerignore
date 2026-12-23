@@ -1,0 +1,8 @@
+**
+!requirements-api.txt
+!src/
+!src/**/*.py
+!src/__init__.py
+!src/schema.py
+!models/
+!models/credit_default_model.joblib

@@ -1,0 +1,7 @@
+{
+  "reference_rows": 24000,
+  "sample_rows": 500,
+  "seed": 42,
+  "psi_probability": 0.005968475431580358,
+  "psi_limit": 0.013298047117208804
+}
