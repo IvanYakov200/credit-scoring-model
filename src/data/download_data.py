@@ -1,23 +1,15 @@
 from io import BytesIO
-from pathlib import Path
 from zipfile import ZipFile
 
 import pandas as pd
 import requests
 
+from src.schema import DATA_PATH, TARGET
 
 DATA_URL = (
     "https://archive.ics.uci.edu/static/public/350/"
     "default+of+credit+card+clients.zip"
 )
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-
-RAW_DATA_DIR = PROJECT_ROOT / "data" / "raw"
-
-DATA_PATH = RAW_DATA_DIR / "UCI_Credit_Card.csv"
-
-TARGET = "default.payment.next.month"
 
 
 def download_data() -> pd.DataFrame:
@@ -30,9 +22,7 @@ def download_data() -> pd.DataFrame:
 
     with ZipFile(BytesIO(response.content)) as archive:
         excel_file = next(
-            name
-            for name in archive.namelist()
-            if name.lower().endswith(".xls")
+            name for name in archive.namelist() if name.lower().endswith(".xls")
         )
 
         excel_data = archive.read(excel_file)
@@ -45,11 +35,7 @@ def download_data() -> pd.DataFrame:
 
     df.columns = df.columns.str.strip()
 
-    df = df.rename(
-        columns={
-            "default payment next month": TARGET,
-        }
-    )
+    df = df.rename(columns={"default payment next month": TARGET}, errors="raise")
 
     return df
 
@@ -57,9 +43,9 @@ def download_data() -> pd.DataFrame:
 def save_data(df: pd.DataFrame) -> None:
     """Сохраняет датасет в CSV."""
 
-    RAW_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
 
-    df.to_csv(DATA_PATH, index=False)
+    df.to_csv(DATA_PATH, index=False, lineterminator="\n")
 
     print(f"Dataset saved to {DATA_PATH}")
 

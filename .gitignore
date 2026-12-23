@@ -39,3 +39,10 @@ models/*.joblib
 
 # Environment variables
 .env
+# Local runs and caches
+mlflow.db-*
+.apply/
+.ipython/
+.dvc-site/
+reports/drift.json
+dist/

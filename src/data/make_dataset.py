@@ -1,71 +1,33 @@
+"""Проверка исходной таблицы и единственное разбиение для всех моделей."""
+
 import pandas as pd
+import yaml
 from sklearn.model_selection import train_test_split
 
-from src.data.download_data import DATA_PATH, PROJECT_ROOT, TARGET
+from src.data.validation import validate_data
+from src.schema import DATA_PATH, PROCESSED, ROOT, TARGET
 
 
-PROCESSED_DATA_DIR = PROJECT_ROOT / "data" / "processed"
-
-TEST_SIZE = 0.2
-RANDOM_STATE = 42
-
-
-def split_data(
-    df: pd.DataFrame,
-) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Разделяет данные на тренировочную и тестовую выборки."""
-
+def split_data(df: pd.DataFrame, test_size=0.2, seed=42):
     if df["ID"].isna().any() or not df["ID"].is_unique:
         raise ValueError("ID должен быть заполнен и уникален")
-
     if set(df[TARGET]) != {0, 1}:
-        raise ValueError("Целевая переменная должна содержать классы 0 и 1")
-
-    train_df, test_df = train_test_split(
-        df,
-        test_size=TEST_SIZE,
-        random_state=RANDOM_STATE,
-        stratify=df[TARGET],
-    )
-
-    return train_df, test_df
-
-
-def save_datasets(
-    train_df: pd.DataFrame,
-    test_df: pd.DataFrame,
-) -> None:
-    """Сохраняет подготовленные выборки."""
-
-    PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
-
-    train_df.to_csv(
-        PROCESSED_DATA_DIR / "train.csv",
-        index=False,
-    )
-
-    test_df.to_csv(
-        PROCESSED_DATA_DIR / "test.csv",
-        index=False,
+        raise ValueError("Требуются оба класса, 0 и 1")
+    return train_test_split(
+        df, test_size=test_size, random_state=seed, stratify=df[TARGET]
     )
 
 
 def main() -> None:
+    params = yaml.safe_load((ROOT / "params.yaml").read_text())["prepare"]
     df = pd.read_csv(DATA_PATH)
-
-    train_df, test_df = split_data(df)
-
-    print(f"Original dataset shape: {df.shape}")
-    print(f"Train shape: {train_df.shape}")
-    print(f"Test shape: {test_df.shape}")
-
-    print(f"Original default rate: {df[TARGET].mean():.4%}")
-    print(f"Train default rate: {train_df[TARGET].mean():.4%}")
-    print(f"Test default rate: {test_df[TARGET].mean():.4%}")
-
-    save_datasets(train_df, test_df)
-
-    print("Datasets successfully saved.")
+    result = validate_data(df)
+    print(f"Успешных проверок GX: {len(result.results)}")
+    train, test = split_data(df, **params)
+    PROCESSED.mkdir(parents=True, exist_ok=True)
+    for name, part in [("train", train), ("test", test)]:
+        part.to_csv(PROCESSED / f"{name}.csv", index=False, lineterminator="\n")
+        print(f"{name} | {len(part)} строк | доля дефолтов {part[TARGET].mean():.4%}")
 
 
 if __name__ == "__main__":
