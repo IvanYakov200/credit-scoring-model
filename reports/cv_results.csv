@@ -1,0 +1,7 @@
+candidate,algorithm,engineered,leaves,cv_roc_auc,cv_precision,cv_recall,cv_f1,cv_auc_std,selected
+1,LogisticRegression,False,,0.76896712,0.67917074,0.35826149,0.46888817,0.00608736,False
+2,LogisticRegression,True,,0.77258591,0.68428537,0.36240391,0.47368562,0.00565343,False
+3,HistGradientBoostingClassifier,False,7.00000000,0.78261790,0.67573413,0.36315809,0.47235694,0.00509563,False
+4,HistGradientBoostingClassifier,True,7.00000000,0.78631542,0.67441696,0.37558978,0.48237817,0.00503260,True
+5,HistGradientBoostingClassifier,False,15.00000000,0.78459568,0.67747892,0.36843116,0.47725251,0.00583432,False
+6,HistGradientBoostingClassifier,True,15.00000000,0.78535031,0.67655725,0.37615368,0.48344857,0.00486730,False

@@ -1,0 +1,105 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: python -m src.data.make_dataset
+    deps:
+    - path: data/raw/UCI_Credit_Card.csv
+      hash: md5
+      md5: 70ba0b2389a81549c5dc34a3fa813424
+      size: 2867208
+    - path: requirements-api.txt
+      hash: md5
+      md5: 6bebd82b74574df2326f1212a0a214e2
+      size: 147
+    - path: requirements.txt
+      hash: md5
+      md5: e953a8f0d31292e85b562775b03ca83f
+      size: 248
+    - path: src/data/make_dataset.py
+      hash: md5
+      md5: 669d637c657ce9513edc22df380fe696
+      size: 1356
+    - path: src/data/validation.py
+      hash: md5
+      md5: 3b68f2df84cc74cef717f9ccfc81a2e2
+      size: 3700
+    - path: src/schema.py
+      hash: md5
+      md5: 5e785ff808cf9b9a21330ce2ad9b947f
+      size: 664
+    params:
+      params.yaml:
+        prepare:
+          seed: 42
+          test_size: 0.2
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: e931731a5dfb2e2bb50c996bcaffdfa4
+      size: 573858
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 4bbe420903eeb24f0692846ce49ca424
+      size: 2293567
+  train:
+    cmd: python -m src.models.train
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: e931731a5dfb2e2bb50c996bcaffdfa4
+      size: 573858
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 4bbe420903eeb24f0692846ce49ca424
+      size: 2293567
+    - path: requirements-api.txt
+      hash: md5
+      md5: 6bebd82b74574df2326f1212a0a214e2
+      size: 147
+    - path: requirements.txt
+      hash: md5
+      md5: e953a8f0d31292e85b562775b03ca83f
+      size: 248
+    - path: src/features/build_features.py
+      hash: md5
+      md5: 4f7a94f24b15e820108f7cd6682de047
+      size: 2103
+    - path: src/models/pipeline.py
+      hash: md5
+      md5: 0297b2148f900d5b74de24368e31679a
+      size: 2673
+    - path: src/models/train.py
+      hash: md5
+      md5: 1b3d7a94df6b9e12f14061405e8c1ded
+      size: 6740
+    - path: src/schema.py
+      hash: md5
+      md5: 5e785ff808cf9b9a21330ce2ad9b947f
+      size: 664
+    params:
+      params.yaml:
+        train:
+          seed: 42
+          folds: 5
+          leaves:
+          - 7
+          - 15
+          iterations: 100
+          learning_rate: 0.08
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 4293748c1b59f3f908b0ffd41a2fe215
+      size: 281
+    - path: models/credit_default_model.joblib
+      hash: md5
+      md5: c478e0ea6f3b833b52038a8058b6b830
+      size: 61941
+    - path: reports/cv_results.csv
+      hash: md5
+      md5: afc240a2c8600b285b47606b5c04daea
+      size: 718
+    - path: reports/roc.png
+      hash: md5
+      md5: 001b3b26e216af839fa881c187f66c75
+      size: 65631

@@ -1,0 +1,37 @@
+stages:
+  prepare:
+    cmd: python -m src.data.make_dataset
+    deps:
+      - data/raw/UCI_Credit_Card.csv
+      - src/schema.py
+      - src/data/validation.py
+      - src/data/make_dataset.py
+      - requirements.txt
+      - requirements-api.txt
+    params:
+      - prepare
+    outs:
+      - data/processed/train.csv
+      - data/processed/test.csv
+  train:
+    cmd: python -m src.models.train
+    deps:
+      - data/processed/train.csv
+      - data/processed/test.csv
+      - src/schema.py
+      - src/features/build_features.py
+      - src/models/pipeline.py
+      - src/models/train.py
+      - requirements.txt
+      - requirements-api.txt
+    params:
+      - train
+    outs:
+      - models/credit_default_model.joblib
+      - reports/cv_results.csv:
+          cache: false
+      - reports/roc.png:
+          cache: false
+    metrics:
+      - metrics.json:
+          cache: false
